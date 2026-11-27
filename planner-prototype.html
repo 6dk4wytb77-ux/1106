@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7f4"><title>拾光｜個人行程與任務</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="planner-prototype.css">
+</head>
+<body>
+  <section class="auth-gate" id="authGate"><div class="auth-card"><a class="brand" href="#"><span class="brand-mark">拾</span><span>拾光<small>PERSONAL PLANNER</small></span></a><div class="section-kicker">YOUR PERSONAL SPACE</div><h1>讓重要的事，<br>都有剛好的位置。</h1><p>使用 Google 帳戶登入，開始安排每天的行程與任務。</p><button class="button button-primary google-button" id="googleSignIn" type="button"><b>G</b> 使用 Google 帳戶登入</button><p class="auth-message" id="authMessage" role="status"></p><small class="auth-footnote">你的規劃只會顯示在這個瀏覽器中。</small></div></section>
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="#today"><span class="brand-mark">拾</span><span>拾光<small>PERSONAL PLANNER</small></span></a>
+      <button class="button button-primary side-add" data-add="event"><span>＋</span> 新增行程</button>
+      <div class="nav-label">工作區</div>
+      <nav class="main-nav" aria-label="主導覽">
+        <button class="nav-item active" data-view="today"><span>◷</span> 今日總覽 <b id="navTodayCount">0</b></button>
+        <button class="nav-item" data-view="week"><span>▦</span> 週行程</button>
+        <button class="nav-item" data-view="tasks"><span>☷</span> 所有任務</button>
+      </nav>
+      <div class="side-bottom"><span>✦</span><p>把重要的事，<br><strong>放進剛好的時間。</strong></p><small>Make room for what matters.</small></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div class="breadcrumb"><span>個人空間</span><i>/</i><strong id="crumb">今日總覽</strong></div><div class="top-actions"><span class="date-chip"><i></i><span id="todayLabel"></span></span><button class="icon-button settings-button" id="settingsOpen" aria-label="提醒設定">⚙</button><button class="signout-button" id="signOut">登出</button></div></header>
+      <div class="content-wrap">
+        <section class="welcome-row"><div><div class="eyebrow" id="eyebrow">YOUR DAY, AT A GLANCE</div><h1 id="greeting">今天，慢慢來也很好。</h1><p class="subtitle" id="subtitle">安排清楚一點，心裡就多一點餘裕。</p></div><button class="button button-primary desktop-add" data-add="event"><span>＋</span> 新增行程</button></section>
+        <section class="summary-grid" aria-label="今日摘要">
+          <article class="summary-card"><div class="summary-icon mint">◷</div><div class="summary-copy"><span>今日行程</span><strong id="eventCount">0 <small>項</small></strong></div><p id="eventSummary">留一點空白給自己</p></article>
+          <article class="summary-card"><div class="summary-icon peach">✓</div><div class="summary-copy"><span>待辦進度</span><strong id="taskSummary">0<small> / 0 項完成</small></strong></div><div class="progress-track"><i id="taskProgress"></i></div></article>
+          <article class="summary-card"><div class="summary-icon lilac">✦</div><div class="summary-copy"><span>下一個行程</span><strong class="next-event" id="nextEvent">今天尚無安排</strong></div><p id="nextEventTime">可以安心安排自己的步調</p></article>
+        </section>
+
+        <section class="view-page" data-page="today">
+          <div class="today-grid">
+            <section class="panel timeline-panel">
+              <div class="panel-heading"><div><div class="section-kicker">YOUR SCHEDULE</div><h2>今日時間軸</h2></div><button class="text-button" data-add="event">＋ 加行程</button></div>
+              <div class="day-picker" id="dayPicker"></div>
+              <div class="selected-day-heading"><div><span class="section-kicker">SELECTED DAY</span><h3 id="selectedTitle"></h3></div><span class="count-pill" id="selectedCount"></span></div>
+              <div class="timeline" id="timeline"></div>
+            </section>
+            <aside class="right-stack">
+              <section class="panel tasks-panel"><div class="panel-heading"><div><div class="section-kicker">SMALL STEPS, REAL PROGRESS</div><h2>今天要完成</h2></div><button class="round-add" data-add="task" aria-label="新增任務">＋</button></div><div id="todayTasks" class="today-task-list"></div><button class="view-all" data-view="tasks">查看所有任務 <span>→</span></button></section>
+              <section class="gentle-card"><span>✧</span><p>不用一次完成所有事，<br><strong>先做好眼前的一步就好。</strong></p></section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view-page" data-page="week" hidden><section class="panel week-panel"><div class="panel-heading"><div><div class="section-kicker">YOUR WEEK AT A GLANCE</div><h2>這週的安排</h2></div><div class="week-controls"><button id="prevWeek" aria-label="上一週">‹</button><button id="thisWeek">本週</button><button id="nextWeek" aria-label="下一週">›</button></div></div><div class="week-range" id="weekRange"></div><div class="week-grid" id="weekGrid"></div></section></section>
+
+        <section class="view-page" data-page="tasks" hidden><section class="panel all-tasks-panel"><div class="panel-heading"><div><div class="section-kicker">YOUR TASKS</div><h2>所有任務</h2></div><div class="filter-group"><select id="statusFilter" aria-label="任務狀態"><option value="all">所有狀態</option><option value="未開始">未開始</option><option value="進行中">進行中</option><option value="已完成">已完成</option></select><button class="button button-primary" data-add="task"><span>＋</span> 新增任務</button></div></div><div class="task-list" id="allTasks"></div></section></section>
+        <footer class="footer-note"><span>✦</span> 給自己一點時間，生活會慢慢找到節奏。</footer>
+      </div>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="手機導覽"><button class="active" data-view="today"><span>◷</span>今天</button><button data-view="week"><span>▦</span>週行程</button><button data-view="tasks"><span>☷</span>任務</button><button data-add="event"><span>＋</span>新增</button></nav>
+
+  <div class="modal-backdrop" id="itemModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-heading"><div><div class="section-kicker">MAKE ROOM FOR WHAT MATTERS</div><h2 id="modalTitle">新增行程</h2><p id="modalDescription">把時間留給重要的事。</p></div><button class="icon-button" data-close aria-label="關閉">×</button></div><form id="itemForm"><input type="hidden" id="itemId"><label class="field full">名稱 <span>*</span><input id="itemName" maxlength="80" placeholder="例如：和朋友吃晚餐" required></label><div class="form-grid"><label class="field">類型<select id="itemType"><option value="event">行程</option><option value="task">任務</option></select></label><label class="field">日期<input id="itemDate" type="date" required></label><label class="field event-only">開始時間<input id="itemStart" type="time" required></label><label class="field event-only">結束時間<input id="itemEnd" type="time" required></label><label class="field task-only">進度<select id="itemStatus"><option>未開始</option><option>進行中</option><option>已完成</option></select></label><label class="field event-only">提醒<select id="itemReminder"><option value="0">不提醒</option><option value="5">提前 5 分鐘</option><option value="10">提前 10 分鐘</option><option value="15">提前 15 分鐘</option><option value="30">提前 30 分鐘</option></select></label></div><label class="field full">備註 <span class="optional">選填</span><textarea id="itemNotes" rows="3" maxlength="300" placeholder="補充地點、準備事項或其他細節…"></textarea></label><p class="form-error" id="formError" role="alert"></p><div class="modal-actions"><button type="button" class="button button-quiet" data-close>取消</button><button type="submit" class="button button-primary">儲存</button></div></form></section></div>
+  <div class="modal-backdrop" id="settingsModal" hidden><section class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="modal-heading"><div><div class="section-kicker">YOUR PREFERENCES</div><h2 id="settingsTitle">提醒設定</h2><p>設定預設提醒時間，建立行程時也可以個別調整。</p></div><button class="icon-button" data-settings-close aria-label="關閉">×</button></div><label class="field full">預設提前提醒<select id="defaultReminder"><option value="0">不提醒</option><option value="5">5 分鐘前</option><option value="10">10 分鐘前</option><option value="15">15 分鐘前</option><option value="30">30 分鐘前</option></select></label><p class="settings-note">提醒會在此頁開啟時顯示。瀏覽器通知需另行授權，本原型不會在背景執行通知。</p><div class="modal-actions"><button class="button button-quiet" data-settings-close>完成</button></div></section></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="planner-prototype.js"></script>
+</body></html>

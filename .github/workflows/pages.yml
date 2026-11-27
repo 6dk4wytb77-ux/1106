@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p _site
-          cp index.html app.js styles.css _site/
+          cp index.html app.js styles.css planner-prototype.html planner-prototype.js planner-prototype.css _site/
           if [ -n "${{ vars.FIREBASE_API_KEY }}" ] && [ -n "${{ vars.FIREBASE_AUTH_DOMAIN }}" ] && [ -n "${{ vars.FIREBASE_PROJECT_ID }}" ] && [ -n "${{ vars.FIREBASE_APP_ID }}" ]; then
             cat > _site/firebase-config.js <<EOF
           export const firebaseConfig = {
