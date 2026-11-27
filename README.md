@@ -12,11 +12,18 @@
 
 1. 在 [Firebase Console](https://console.firebase.google.com/) 建立或選取 Firebase 專案並新增 Web App。
 2. 到 **Authentication → Sign-in method** 啟用 **Google**。
-3. 複製 `firebase-config.example.js` 為 `firebase-config.js`，填入 Firebase Web App 的 `apiKey`、`authDomain`、`projectId`、`appId`。設定檔已加入 `.gitignore`。
-4. 到 **Authentication → Settings → Authorized domains** 加入 `6dk4wytb77-ux.github.io`。
-5. 在本機建置／發佈流程中提供 `firebase-config.js`。該檔案不提交至版本庫。
+3. 本機開發時，複製 `firebase-config.example.js` 為 `firebase-config.js`，填入 Firebase Web App 的 `apiKey`、`authDomain`、`projectId`、`appId`。設定檔已加入 `.gitignore`，不提交至版本庫。
+4. 到 **Authentication → Settings → Authorized domains** 加入 `6dk4wytb77-ux.github.io`（本機測試也要加入 `localhost`）。
+5. 若要在 GitHub Pages 啟用登入，到儲存庫 **Settings → Secrets and variables → Actions → Variables** 新增以下 Repository variables，名稱需完全一致：
 
-若尚未設定 Firebase，Pages 網站仍會開啟並顯示設定提示，但登入按鈕會停用。
+   - `FIREBASE_API_KEY`
+   - `FIREBASE_AUTH_DOMAIN`
+   - `FIREBASE_PROJECT_ID`
+   - `FIREBASE_APP_ID`
+
+   推送到 `main` 或手動執行 Pages workflow 後，部署流程會將這些值寫入網站設定。未設定這些變數時，部署網站會顯示 Firebase 設定提示，Google 登入保持停用。
+
+若尚未設定 Firebase，Pages 網站仍會開啟並顯示設定提示，但登入按鈕會停用。所有學習工作區都要求先使用 Google 帳戶登入；未登入時不會顯示任務介面。
 
 ## 功能
 

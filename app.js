@@ -62,7 +62,12 @@ try {
     }
   });
   document.getElementById("signOut").addEventListener("click", async () => {
-    try { await signOut(auth); showLogin("已登出。"); }
+    try {
+      await signOut(auth);
+      // Recreate the planner on the next sign-in so it cannot retain the
+      // previous user's in-memory workspace or event handlers.
+      window.location.reload();
+    }
     catch (error) { console.error("Sign-out failed", error); }
   });
   getRedirectResult(auth).catch(error => {
