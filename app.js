@@ -1,5 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-ai.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js";
+import { initGeminiAssistant } from "./gemini-assistant.js";
 let firebaseConfig;
 try {
   ({ firebaseConfig } = await import("./firebase-config.js"));
@@ -15,6 +18,8 @@ const authMessage = document.getElementById("authMessage");
 const googleButton = document.getElementById("googleSignIn");
 let currentUser = null;
 let appStarted = false;
+let generateGeminiContent = null;
+let geminiSetupMessage = "Gemini 尚未啟用：請設定 App Check 網站金鑰並完成 Firebase AI Logic 啟用。";
 
 function setAuthMessage(message = "") { authMessage.textContent = message; }
 function setBusy(busy) {
@@ -44,6 +49,27 @@ try {
     throw new Error("Firebase 尚未設定。請先填寫 firebase-config.js，再啟用登入。");
   }
   const app = initializeApp(firebaseConfig);
+  if (firebaseConfig.appCheckSiteKey && !firebaseConfig.appCheckSiteKey.startsWith("REPLACE_")) {
+    try {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider(firebaseConfig.appCheckSiteKey),
+        isTokenAutoRefreshEnabled: true
+      });
+      const ai = getAI(app, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true });
+      const model = getGenerativeModel(ai, {
+        model: "gemini-3.8-flash",
+        generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 1800 }
+      });
+      generateGeminiContent = async prompt => {
+        const result = await model.generateContent(prompt);
+        return result.response.text();
+      };
+      geminiSetupMessage = "";
+    } catch (error) {
+      console.error("Firebase AI Logic setup failed", error);
+      geminiSetupMessage = `Gemini 設定失敗：${error.message || "請檢查 Firebase AI Logic 與 App Check 設定。"}`;
+    }
+  }
   const auth = getAuth(app);
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
@@ -109,7 +135,8 @@ function startPlanner(user) {
   function bind(root){root.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{const t=state.tasks.find(x=>x.id===b.closest('[data-id]').dataset.id);if(!t)return;if(b.dataset.action==='toggle'){t.done=!t.done;save();render();toast(t.done?'已完成，做得很好！':'已移回未完成')}else modal(t)})}function renderDay(){const tasks=sort(state.tasks.filter(t=>t.date===selected));$('dayTasks').innerHTML=tasks.length?tasks.map(t=>row(t)).join(''):'<div class="empty-state"><div class="empty-icon">✦</div><strong>這天還沒有安排</strong><p>留白也很好，或新增一個小小的學習目標。</p></div>';bind($('dayTasks'))}function renderAll(){let tasks=state.tasks.filter(t=>($('subjectFilter').value==='all'||t.subject===$('subjectFilter').value)&&($('statusFilter').value==='all'||($('statusFilter').value==='done'?t.done:!t.done)));tasks.sort((a,b)=>a.date.localeCompare(b.date)||rank[a.priority]-rank[b.priority]||(a.start||'').localeCompare(b.start||''));$('allTasks').innerHTML=tasks.length?tasks.map(t=>row(t,true)).join(''):'<div class="empty-state"><div class="empty-icon">✦</div><strong>沒有符合條件的任務</strong><p>調整篩選條件，或新增一個學習目標。</p></div>';bind($('allTasks'))}
   function modal(t=null){$('taskForm').reset();$('formError').textContent='';$('taskId').value=t?.id||'';$('modalTitle').textContent=t?'編輯學習任務':'新增學習任務';$('taskName').value=t?.name||'';$('taskSubject').value=t?.subject||state.subjects[0]||'';$('taskPriority').value=t?.priority||'medium';$('taskDate').value=t?.date||selected||offset(0);$('taskDueDate').value=t?.dueDate||'';$('taskStart').value=t?.start||'';$('taskEnd').value=t?.end||'';$('taskDuration').value=t?.duration||'';$('taskNotes').value=t?.notes||'';$('taskModal').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('taskName').focus(),50)}function closeModal(){$('taskModal').hidden=true;document.body.style.overflow=''}function toast(s){const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2200)}function changeView(v){view=v;if(v==='today')selected=offset(0);render();window.scrollTo({top:0,behavior:'smooth'})}
   $('addTaskSide').onclick=$('addTaskTop').onclick=()=>modal();$('closeModal').onclick=$('cancelModal').onclick=closeModal;$('taskModal').onclick=e=>{if(e.target===$('taskModal'))closeModal()};document.onkeydown=e=>{if(e.key==='Escape'&&!$('taskModal').hidden)closeModal()};document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>changeView(b.dataset.view));const shiftWeek=n=>{weekOffset+=n;selected=week()[0];render()};const resetWeek=()=>{weekOffset=0;selected=offset(0);render()};$('prevWeek').onclick=$('prevWeekFull').onclick=()=>shiftWeek(-1);$('nextWeek').onclick=$('nextWeekFull').onclick=()=>shiftWeek(1);$('thisWeek').onclick=$('thisWeekFull').onclick=resetWeek;$('viewAllFromFocus').onclick=()=>changeView('all');$('subjectFilter').onchange=renderAll;$('statusFilter').onchange=renderAll;$('addSubject').onclick=()=>{const v=prompt('新增科目／分類名稱：');if(!v)return;const name=v.trim().slice(0,24);if(!name)return;if(state.subjects.some(s=>s.toLowerCase()===name.toLowerCase()))return toast('這個科目已經存在');state.subjects.push(name);save();render();toast('科目已新增')};$('subjectList').onclick=e=>{const b=e.target.closest('[data-subject]');if(!b)return;view='all';$('subjectFilter').value=b.dataset.subject;render()};
-  $('taskForm').onsubmit=e=>{e.preventDefault();const id=$('taskId').value,d=$('taskDate').value,start=$('taskStart').value,end=$('taskEnd').value,due=$('taskDueDate').value;if(start&&end&&end<=start)return $('formError').textContent='結束時間需要晚於開始時間。';if(due&&due<d)return $('formError').textContent='截止日期不能早於學習日期。';const value={id:id||`task-${Date.now()}`,name:$('taskName').value.trim(),subject:$('taskSubject').value,date:d,dueDate:due,start,end,duration:Number($('taskDuration').value)||'',priority:$('taskPriority').value,notes:$('taskNotes').value.trim(),done:false},i=state.tasks.findIndex(t=>t.id===id);if(i>=0){value.done=state.tasks[i].done;state.tasks[i]=value}else state.tasks.push(value);selected=d;const m=monday(offset(weekOffset*7)),diff=Math.round((date(d)-m)/86400000);if(diff<0||diff>6)weekOffset=Math.round((date(d)-date(offset(0)))/604800000);save();closeModal();render();toast(i>=0?'任務已更新':'任務已新增，開始你的學習計畫吧！')};render();
+  $('taskForm').onsubmit=e=>{e.preventDefault();const id=$('taskId').value,d=$('taskDate').value,start=$('taskStart').value,end=$('taskEnd').value,due=$('taskDueDate').value;if(start&&end&&end<=start)return $('formError').textContent='結束時間需要晚於開始時間。';if(due&&due<d)return $('formError').textContent='截止日期不能早於學習日期。';const value={id:id||`task-${Date.now()}`,name:$('taskName').value.trim(),subject:$('taskSubject').value,date:d,dueDate:due,start,end,duration:Number($('taskDuration').value)||'',priority:$('taskPriority').value,notes:$('taskNotes').value.trim(),done:false},i=state.tasks.findIndex(t=>t.id===id);if(i>=0){value.done=state.tasks[i].done;state.tasks[i]=value}else state.tasks.push(value);selected=d;const m=monday(offset(weekOffset*7)),diff=Math.round((date(d)-m)/86400000);if(diff<0||diff>6)weekOffset=Math.round((date(d)-date(offset(0)))/604800000);save();closeModal();render();toast(i>=0?'任務已更新':'任務已新增，開始你的學習計畫吧！')};
+  initGeminiAssistant({getContext:()=>({subjects:[...state.subjects],tasks:state.tasks.filter(t=>!t.done)}),addTask:task=>{task.id=`task-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;state.tasks.push(task);selected=task.date;save();render()},notify:toast,generateContent:generateGeminiContent,setupMessage:geminiSetupMessage});render();
 }
 function offset(n){const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 

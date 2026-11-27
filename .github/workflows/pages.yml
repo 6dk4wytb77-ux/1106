@@ -24,14 +24,15 @@ jobs:
         shell: bash
         run: |
           mkdir -p _site
-          cp index.html app.js styles.css planner-prototype.html planner-prototype.js planner-prototype.css _site/
+          cp index.html app.js gemini-assistant.js styles.css planner-prototype.html planner-prototype.js planner-prototype.css _site/
           if [ -n "${{ vars.FIREBASE_API_KEY }}" ] && [ -n "${{ vars.FIREBASE_AUTH_DOMAIN }}" ] && [ -n "${{ vars.FIREBASE_PROJECT_ID }}" ] && [ -n "${{ vars.FIREBASE_APP_ID }}" ]; then
             cat > _site/firebase-config.js <<EOF
           export const firebaseConfig = {
             apiKey: "${{ vars.FIREBASE_API_KEY }}",
             authDomain: "${{ vars.FIREBASE_AUTH_DOMAIN }}",
             projectId: "${{ vars.FIREBASE_PROJECT_ID }}",
-            appId: "${{ vars.FIREBASE_APP_ID }}"
+            appId: "${{ vars.FIREBASE_APP_ID }}",
+            appCheckSiteKey: "${{ vars.FIREBASE_APP_CHECK_SITE_KEY }}"
           };
           EOF
           elif [ -f firebase-config.js ]; then
