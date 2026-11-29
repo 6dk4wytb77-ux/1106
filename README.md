@@ -6,7 +6,7 @@
 
 此儲存庫使用 GitHub Actions 自動部署 Pages。推送到 `main` 後會執行 `.github/workflows/pages.yml`。首次啟用請至 GitHub 儲存庫 **Settings → Pages → Build and deployment → Source** 選擇 **GitHub Actions**。部署完成後，專案網站網址為：
 
-<https://6dk4wytb77-ux.github.io/project1/>
+<https://6dk4wytb77-ux.github.io/1106/>
 
 ## Firebase Google 登入設定
 
